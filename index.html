@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жучок - Личная фильмотека</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #ff5c5c;
+            --primary-dark: #e04a4a;
+            --secondary: #1a1a2e;
+            --accent: #5d5dff;
+            --light: #f8f9fa;
+            --dark: #121212;
+            --gray: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Шапка */
+        header {
+            background: linear-gradient(to right, var(--secondary), #2a2a3e);
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            font-size: 2.2rem;
+            color: var(--primary);
+        }
+        
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+        
+        .logo-subtext {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-top: 2px;
+        }
+        
+        .search-container {
+            flex-grow: 1;
+            max-width: 400px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 92, 92, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .add-film-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .add-film-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 92, 92, 0.3);
+        }
+        
+        .progress-summary {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .progress-summary i {
+            color: var(--success);
+            margin-right: 5px;
+        }
+        
+        /* Основной контент */
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        /* Панель фильтров */
+        .filters-panel {
+            flex: 0 0 250px;
+            background-color: rgba(30, 30, 46, 0.8);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            height: fit-content;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .filters-panel h3 {
+            margin-bottom: 20px;
+            color: var(--light);
+            font-size: 1.4rem;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        
+        .filter-group {
+            margin-bottom: 25px;
+        }
+        
+        .filter-group h4 {
+            margin-bottom: 12px;
+            color: var(--gray);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .filter-btn {
+            display: block;
+            width: 100%;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            text-align: left;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn:hover {
+            background-color: rgba(255, 92, 92, 0.1);
+            border-color: var(--primary);
+        }
+        
+        .filter-btn.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .tag {
+            padding: 5px 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .tag:hover {
+            background-color: rgba(255, 92, 92, 0.2);
+        }
+        
+        .tag.active {
+            background-color: var(--primary);
+        }
+        
+        .tag-delete {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 0.7rem;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .tag-delete:hover {
+            color: var(--light);
+        }
+        
+        /* Кинолента с постами */
+        .film-strip {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .section-header h2 {
+            font-size: 1.8rem;
+            color: var(--light);
+        }
+        
+        .section-header h2 i {
+            color: var(--primary);
+            margin-right: 10px;
+        }
+        
+        .film-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .film-card {
+            background-color: rgba(30, 30, 46, 0.8);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .film-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--box-shadow);
+            border-color: var(--primary);
+        }
+        
+        .film-poster {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+        
+        .film-info {
+            padding: 20px;
+        }
+        
+        .film-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .film-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+        
+        .film-rating {
+            color: var(--warning);
+            font-weight: 600;
+        }
+        
+        .film-genre {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .genre-tag {
+            background-color: rgba(93, 93, 255, 0.2);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .film-progress {
+            margin-top: 10px;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .card-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+        
+        .user-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--success);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+        
+        /* Центральная панель деталей */
+        .detail-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+        
+        .detail-modal.active {
+            display: flex;
+        }
+        
+        .detail-content {
+            background-color: var(--secondary);
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            animation: slideDown 0.4s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .close-detail {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+            z-index: 10;
+        }
+        
+        .close-detail:hover {
+            background-color: var(--primary);
+        }
+        
+        .detail-header {
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+            padding: 30px;
+            position: relative;
+        }
+        
+        .detail-poster {
+            width: 200px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+        }
+        
+        .detail-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: var(--light);
+        }
+        
+        .detail-meta {
+            display: flex;
+            gap: 15px;
+            color: var(--gray);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .detail-rating {
+            color: var(--warning);
+            font-weight: 600;
+        }
+        
+        .detail-body {
+            padding: 0 30px 30px;
+        }
+        
+        .detail-section {
+            margin-bottom: 30px;
+        }
+        
+        .detail-section h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--light);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+        }
+        
+        .detail-description {
+            line-height: 1.7;
+            color: #ddd;
+        }
+        
+        .detail-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-weight: 500;
+        }
+        
+        /* Сезоны и серии */
+        .seasons-container {
+            margin-top: 20px;
+        }
+        
+        .season-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .season-btn {
+            padding: 8px 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: var(--light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .season-btn:hover {
+            background-color: rgba(255, 92, 92, 0.2);
+        }
+        
+        .season-btn.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .episodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .episode-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .episode-card.watched {
+            background-color: rgba(40, 167, 69, 0.1);
+            border-color: var(--success);
+        }
+        
+        .episode-card:hover {
+            border-color: var(--primary);
+        }
+        
+        .episode-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .episode-number {
+            font-weight: 600;
+            color: var(--light);
+        }
+        
+        .episode-title {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            color: #ddd;
+        }
+        
+        .episode-date {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+        
+        .watch-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .watch-toggle input {
+            display: none;
+        }
+        
+        .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .watch-toggle input:checked + .checkmark {
+            background-color: var(--success);
+            border-color: var(--success);
+        }
+        
+        .watch-toggle input:checked + .checkmark::after {
+            content: "✓";
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .detail-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 15px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .watch-btn {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .watch-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .edit-btn {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .edit-btn:hover {
+            background-color: #4a4aff;
+        }
+        
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+        
+        .mark-watched-btn {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .mark-watched-btn:hover {
+            background-color: #218838;
+        }
+        
+        .unmark-watched-btn {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .unmark-watched-btn:hover {
+            background-color: #e0a800;
+        }
+        
+        /* Модальное окно добавления/редактирования фильма */
+        .add-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .add-modal.active {
+            display: flex;
+        }
+        
+        .add-content {
+            background-color: var(--secondary);
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .add-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .add-header h2 {
+            font-size: 1.8rem;
+            color: var(--light);
+        }
+        
+        .add-form {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--light);
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 92, 92, 0.2);
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .form-actions button {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .cancel-btn {
+            background-color: transparent;
+            color: var(--light);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .cancel-btn:hover {
+            border-color: var(--gray);
+        }
+        
+        /* Выбор жанров */
+        .genre-selection {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .genre-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+        }
+        
+        .genre-option input {
+            margin: 0;
+            cursor: pointer;
+        }
+        
+        .genre-option label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .genre-option .delete-genre {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 0 5px;
+            display: none;
+        }
+        
+        .genre-option.user-genre .delete-genre {
+            display: block;
+        }
+        
+        .genre-option.user-genre .delete-genre:hover {
+            color: var(--primary);
+        }
+        
+        /* Управление сезонами */
+        .seasons-management {
+            margin-top: 15px;
+        }
+        
+        .season-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .season-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .season-title {
+            font-weight: 600;
+            color: var(--light);
+        }
+        
+        .remove-season {
+            background: var(--primary);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .season-episodes {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .add-season-btn {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: var(--light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .add-season-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--primary);
+        }
+        
+        /* Превью изображения */
+        .image-preview-container {
+            margin-top: 10px;
+        }
+        
+        .image-preview {
+            width: 100%;
+            height: 200px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .image-preview-placeholder {
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .notification.active {
+            display: flex;
+        }
+        
+        .notification.error {
+            background-color: #dc3545;
+        }
+        
+        /* Футер */
+        footer {
+            background-color: var(--secondary);
+            padding: 40px 0;
+            margin-top: 60px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .copyright {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1100px) {
+            .filters-panel {
+                flex: 0 0 220px;
+            }
+            
+            .film-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .filters-panel {
+                width: 100%;
+            }
+            
+            .search-container {
+                order: 3;
+                max-width: 100%;
+                margin-top: 20px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .detail-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .film-grid {
+                grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+                gap: 15px;
+            }
+            
+            .detail-title {
+                font-size: 1.8rem;
+            }
+            
+            .detail-poster {
+                width: 150px;
+                height: 225px;
+            }
+            
+            .detail-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .episodes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .detail-header {
+                padding: 20px;
+            }
+            
+            .detail-body {
+                padding: 0 20px 20px;
+            }
+            
+            .detail-actions {
+                flex-direction: column;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Уведомления -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Уведомление</span>
+    </div>
+    
+    <!-- Модальное окно деталей -->
+    <div class="detail-modal" id="detail-modal">
+        <div class="detail-content">
+            <button class="close-detail" id="close-detail">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="detail-header">
+                <img id="detail-poster" src="" alt="Постер" class="detail-poster">
+                <h1 id="detail-title">Название фильма</h1>
+                
+                <div class="detail-meta">
+                    <span id="detail-year">Год</span>
+                    <span class="detail-rating" id="detail-rating">Рейтинг</span>
+                    <span id="detail-duration">Длительность</span>
+                    <span id="detail-type">Тип</span>
+                </div>
+            </div>
+            
+            <div class="detail-body">
+                <div class="detail-section">
+                    <h3>Описание</h3>
+                    <p id="detail-description" class="detail-description">
+                        Описание фильма или сериала будет здесь.
+                    </p>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>Информация</h3>
+                    <div class="detail-info" id="detail-info">
+                        <!-- Информация будет добавлена через JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Сезоны и серии (только для сериалов) -->
+                <div class="detail-section" id="seasons-section" style="display: none;">
+                    <h3>Сезоны и серии</h3>
+                    <div class="seasons-container">
+                        <div class="season-selector" id="season-selector">
+                            <!-- Кнопки сезонов будут добавлены через JavaScript -->
+                        </div>
+                        
+                        <div class="episodes-grid" id="episodes-grid">
+                            <!-- Серии будут добавлены через JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-actions">
+                    <button class="action-btn watch-btn" id="watch-link-btn">
+                        <i class="fas fa-play"></i> Смотреть
+                    </button>
+                    <button class="action-btn edit-btn" id="edit-film-btn">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </button>
+                    <button class="action-btn mark-watched-btn" id="toggle-watched-btn">
+                        <i class="fas fa-check"></i> <span id="toggle-watched-text">Отметить просмотренным</span>
+                    </button>
+                    <button class="action-btn delete-btn" id="delete-film-btn">
+                        <i class="fas fa-trash"></i> Удалить фильм
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно добавления/редактирования фильма -->
+    <div class="add-modal" id="add-modal">
+        <div class="add-content">
+            <div class="add-header">
+                <h2><i class="fas fa-plus"></i> <span id="modal-title">Добавить фильм/сериал</span></h2>
+            </div>
+            
+            <form class="add-form" id="add-form">
+                <input type="hidden" id="film-id" name="id" value="">
+                
+                <div class="form-group">
+                    <label for="film-title">Название *</label>
+                    <input type="text" id="film-title" name="title" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="film-year">Год</label>
+                        <input type="number" id="film-year" name="year" min="1900" max="2030" value="2023">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="film-rating">Рейтинг (0-10)</label>
+                        <input type="number" id="film-rating" name="rating" min="0" max="10" step="0.1" value="7.0">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="film-type">Тип *</label>
+                        <select id="film-type" name="type" required>
+                            <option value="movie">Фильм</option>
+                            <option value="series">Сериал</option>
+                            <option value="anime">Аниме</option>
+                            <option value="cartoon">Мультфильм/Мультсериал</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="duration-group">
+                        <label for="film-duration">Длительность</label>
+                        <input type="text" id="film-duration" name="duration" value="120 мин">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="film-watch-url">Ссылка для просмотра</label>
+                    <input type="url" id="film-watch-url" name="watchUrl" placeholder="https://example.com/watch">
+                </div>
+                
+                <div class="form-group">
+                    <label>Жанры</label>
+                    <div class="genre-selection" id="genre-selection">
+                        <!-- Жанры будут добавлены через JavaScript -->
+                    </div>
+                    
+                    <div class="new-genre-input">
+                        <input type="text" id="new-genre-input" placeholder="Введите новый жанр">
+                        <button type="button" class="add-genre-btn" id="add-genre-btn">Добавить жанр</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="film-poster">Ссылка на постер *</label>
+                    <input type="url" id="film-poster" name="poster" placeholder="https://example.com/poster.jpg" required>
+                    <div class="image-preview-container">
+                        <div class="image-preview" id="image-preview">
+                            <div class="image-preview-placeholder">
+                                <i class="fas fa-image"></i><br>
+                                Превью постера появится здесь
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="film-director">Режиссер</label>
+                    <input type="text" id="film-director" name="director">
+                </div>
+                
+                <div class="form-group">
+                    <label for="film-cast">В ролях</label>
+                    <input type="text" id="film-cast" name="cast">
+                </div>
+                
+                <div class="form-group">
+                    <label for="film-country">Страна</label>
+                    <input type="text" id="film-country" name="country" value="Россия">
+                </div>
+                
+                <div class="form-group">
+                    <label for="film-description">Описание</label>
+                    <textarea id="film-description" name="description" placeholder="Введите описание фильма или сериала..."></textarea>
+                </div>
+                
+                <!-- Управление сезонами и сериями -->
+                <div class="form-group" id="seasons-management" style="display: none;">
+                    <label>Управление сезонами</label>
+                    <div class="seasons-management" id="seasons-container">
+                        <!-- Сезоны будут добавлены динамически -->
+                    </div>
+                    <button type="button" class="add-season-btn" id="add-season-btn">
+                        <i class="fas fa-plus"></i> Добавить сезон
+                    </button>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn" id="submit-btn">Добавить в коллекцию</button>
+                    <button type="button" class="cancel-btn" id="cancel-add">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Шапка -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-bug"></i>
+                    </div>
+                    <div>
+                        <div class="logo-text">Жучок</div>
+                        <div class="logo-subtext">Ваша личная фильмотека</div>
+                    </div>
+                </div>
+                
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Поиск фильмов, сериалов, актеров...">
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="add-film-btn" id="add-film-btn">
+                        <i class="fas fa-plus"></i> Добавить фильм
+                    </button>
+                    <div class="progress-summary">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="watched-count">0</span> просмотрено
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Основной контент -->
+    <div class="container">
+        <div class="main-content">
+            <!-- Панель фильтров -->
+            <div class="filters-panel">
+                <h3>Фильтры</h3>
+                
+                <div class="filter-group">
+                    <h4>Тип контента</h4>
+                    <button class="filter-btn active" data-filter="all">
+                        <i class="fas fa-th-large"></i> Все
+                    </button>
+                    <button class="filter-btn" data-filter="movie">
+                        <i class="fas fa-film"></i> Фильмы
+                    </button>
+                    <button class="filter-btn" data-filter="series">
+                        <i class="fas fa-tv"></i> Сериалы
+                    </button>
+                    <button class="filter-btn" data-filter="anime">
+                        <i class="fas fa-ghost"></i> Аниме
+                    </button>
+                </div>
+                
+                <div class="filter-group">
+                    <h4>Жанры</h4>
+                    <div class="filter-tags" id="filter-tags">
+                        <div class="tag active">Все</div>
+                        <!-- Жанры будут добавлены через JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <h4>Статус просмотра</h4>
+                    <button class="filter-btn" data-status="all">
+                        <i class="fas fa-eye"></i> Все
+                    </button>
+                    <button class="filter-btn" data-status="watched">
+                        <i class="fas fa-check-circle"></i> Просмотрено
+                    </button>
+                    <button class="filter-btn" data-status="unwatched">
+                        <i class="fas fa-eye-slash"></i> Не просмотрено
+                    </button>
+                </div>
+                
+                <div class="filter-group">
+                    <h4>Источник</h4>
+                    <button class="filter-btn" data-source="all">
+                        <i class="fas fa-globe"></i> Все
+                    </button>
+                    <button class="filter-btn active" data-source="kinopoisk">
+                        <i class="fas fa-film"></i> Кинопоиск
+                    </button>
+                    <button class="filter-btn" data-source="user">
+                        <i class="fas fa-user"></i> Мои добавленные
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Кинолента с фильмами -->
+            <div class="film-strip">
+                <div class="section-header">
+                    <h2><i class="fas fa-fire"></i> Вся коллекция</h2>
+                </div>
+                
+                <div class="film-grid" id="film-grid">
+                    <!-- Фильмы будут загружены через JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="copyright">
+                © 2023 Жучок - Личная фильмотека<br>
+                Все данные о фильмах и сериалах взяты с Кинопоиска. Все права на материалы принадлежат их правообладателям.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // База данных с фильмами и сериалами (начальная библиотека + пользовательские)
+        let library = [
+            {
+                id: 1,
+                title: "Начало",
+                year: 2010,
+                rating: 8.7,
+                genre: ["фантастика", "триллер", "драма"],
+                type: "movie",
+                director: "Кристофер Нолан",
+                cast: "Леонардо ДиКаприо, Джозеф Гордон-Левитт, Эллен Пейдж, Том Харди",
+                duration: "148 мин",
+                country: "США, Великобритания",
+                description: "Талантливый вор Доминик Кобб — лучший из лучших в опасном искусстве извлечения: он крадет ценные секреты из глубин подсознания во время сна, когда человеческий разум наиболее уязвим. Коббу предлагают шанс обрести старое жизнь, но для этого он должен совершить невозможное — не украсть идею, а внедрить ее. Если у него получится, это станет идеальным преступлением.",
+                poster: "https://avatars.mds.yandex.net/get-kinopoisk-image/1900788/4c3528b7-c1b5-42f3-8c7e-9ff9c6f6c9b5/orig",
+                watchUrl: "https://www.kinopoisk.ru/film/447301/",
+                source: "kinopoisk"
+            },
+            {
+                id: 2,
+                title: "Во все тяжкие",
+                year: 2008,
+                rating: 9.2,
+                genre: ["драма", "криминал", "триллер"],
+                type: "series",
+                director: "Винс Гиллиган",
+                cast: "Брайан Крэнстон, Аарон Пол, Анна Ганн, Дин Норрис",
+                duration: "5 сезонов",
+                country: "США",
+                description: "Школьный учитель химии Уолтер Уайт узнает, что болен раком легких. Учитывая сложное финансовое состояние дел семьи, а также полностью провалившиеся межличностные отношения с коллегами и начальством, Уолтер решает заняться изготовлением метамфетамина. Для этого он привлекает своего бывшего ученика Джесси Пинкмана.",
+                poster: "https://avatars.mds.yandex.net/get-kinopoisk-image/1777765/e9005b8b-b7b3-4c2e-864a-52c8f6575b15/orig",
+                watchUrl: "https://www.kinopoisk.ru/series/404900/",
+                seasons: 5,
+                episodesPerSeason: [7, 13, 13, 13, 16],
+                source: "kinopoisk"
+            },
+            {
+                id: 3,
+                title: "Интерстеллар",
+                year: 2014,
+                rating: 8.6,
+                genre: ["фантастика", "драма", "приключения"],
+                type: "movie",
+                director: "Кристофер Нолан",
+                cast: "Мэттью Макконахи, Энн Хэтэуэй, Джессика Честейн, Майкл Кейн",
+                duration: "169 мин",
+                country: "США, Великобритания, Канада",
+                description: "Когда засуха, пыльные бури и вымирание растений приводят человечество к продовольственному кризису, коллектив исследователей и ученых отправляется сквозь червоточину в путешествие, чтобы превзойти прежние ограничения для космических путешествий человека и найти планету с подходящими для человечества условиями.",
+                poster: "https://avatars.mds.yandex.net/get-kinopoisk-image/1600647/8a241bc2-6d58-4b7c-9380-df3725e94896/orig",
+                watchUrl: "https://www.kinopoisk.ru/film/258687/",
+                source: "kinopoisk"
+            },
+            {
+                id: 4,
+                title: "Игра престолов",
+                year: 2011,
+                rating: 9.0,
+                genre: ["фэнтези", "драма", "приключения"],
+                type: "series",
+                director: "Дэвид Бениофф, Д. Б. Уайсс",
+                cast: "Эмилия Кларк, Питер Динклэйдж, Кит Харингтон, Лина Хиди",
+                duration: "8 сезонов",
+                country: "США",
+                description: "К концу лета в Волантисе собирается Великий совет, чтобы обсудить наследника Вестерона. В Винтерфелле Санса предупреждает Джона, что Дейенерис не остановится ни перед чем, чтобы заполучить Железный трон. На Совете Тирион отстаивает право Дейенерис на престол, но неожиданно появляется Бран и напоминает собравшимся, что у него тоже есть права.",
+                poster: "https://avatars.mds.yandex.net/get-kinopoisk-image/1773646/dd4f3c5d-4383-4c60-bfac-9a32c9c3d2e3/orig",
+                watchUrl: "https://www.kinopoisk.ru/series/464963/",
+                seasons: 8,
+                episodesPerSeason: [10, 10, 10, 10, 10, 10, 7, 6],
+                source: "kinopoisk"
+            }
+        ];
+
+        // Список жанров (будет расширяться пользователем)
+        let allGenres = ["драма", "комедия", "фантастика", "боевик", "триллер", "детектив", "фэнтези", "приключения", "криминал", "аниме"];
+        let baseGenres = [...allGenres]; // Базовые жанры, которые нельзя удалить
+
+        // Элементы DOM
+        const filmGrid = document.getElementById('film-grid');
+        const detailModal = document.getElementById('detail-modal');
+        const addModal = document.getElementById('add-modal');
+        const closeDetailBtn = document.getElementById('close-detail');
+        const searchInput = document.getElementById('search-input');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const filterTagsContainer = document.getElementById('filter-tags');
+        const watchedCount = document.getElementById('watched-count');
+        const addFilmBtn = document.getElementById('add-film-btn');
+        const cancelAddBtn = document.getElementById('cancel-add');
+        const addForm = document.getElementById('add-form');
+        const filmTypeSelect = document.getElementById('film-type');
+        const seasonsManagement = document.getElementById('seasons-management');
+        const seasonsContainer = document.getElementById('seasons-container');
+        const addSeasonBtn = document.getElementById('add-season-btn');
+        const genreSelection = document.getElementById('genre-selection');
+        const newGenreInput = document.getElementById('new-genre-input');
+        const addGenreBtn = document.getElementById('add-genre-btn');
+        const filmPosterInput = document.getElementById('film-poster');
+        const imagePreview = document.getElementById('image-preview');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notification-text');
+        const modalTitle = document.getElementById('modal-title');
+        const submitBtn = document.getElementById('submit-btn');
+        const filmIdInput = document.getElementById('film-id');
+        
+        // Элементы детальной информации
+        const detailPoster = document.getElementById('detail-poster');
+        const detailTitle = document.getElementById('detail-title');
+        const detailYear = document.getElementById('detail-year');
+        const detailRating = document.getElementById('detail-rating');
+        const detailDuration = document.getElementById('detail-duration');
+        const detailType = document.getElementById('detail-type');
+        const detailDescription = document.getElementById('detail-description');
+        const detailInfo = document.getElementById('detail-info');
+        const seasonsSection = document.getElementById('seasons-section');
+        const seasonSelector = document.getElementById('season-selector');
+        const episodesGrid = document.getElementById('episodes-grid');
+        const watchLinkBtn = document.getElementById('watch-link-btn');
+        const editFilmBtn = document.getElementById('edit-film-btn');
+        const toggleWatchedBtn = document.getElementById('toggle-watched-btn');
+        const toggleWatchedText = document.getElementById('toggle-watched-text');
+        const deleteFilmBtn = document.getElementById('delete-film-btn');
+        
+        // Хранилище для отслеживания прогресса
+        let watchProgress = {};
+        
+        // Текущие фильтры
+        let currentFilter = 'all';
+        let currentGenre = 'all';
+        let currentStatus = 'all';
+        let currentSource = 'kinopoisk';
+        let searchQuery = '';
+        
+        // ID следующего пользовательского фильма
+        let nextUserFilmId = 1000;
+        
+        // Текущий редактируемый фильм
+        let currentEditFilmId = null;
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Сайт загружается...');
+            
+            // Загружаем прогресс из localStorage
+            loadProgress();
+            
+            // Загружаем пользовательские фильмы из localStorage
+            loadUserFilms();
+            
+            // Загружаем пользовательские жанры из localStorage
+            loadUserGenres();
+            
+            // Обновляем список жанров в фильтрах
+            updateGenreFilters();
+            
+            // Обновляем список жанров в форме добавления
+            updateGenreSelection();
+            
+            // Инициализируем слушатели событий
+            initEventListeners();
+            
+            // Отображаем фильмы
+            renderFilms();
+            
+            // Обновляем счетчик просмотренных
+            updateWatchedCount();
+            
+            console.log('Инициализация завершена. Всего фильмов:', library.length);
+        });
+        
+        // Загрузка прогресса из localStorage
+        function loadProgress() {
+            const savedProgress = localStorage.getItem('bugFilmProgress');
+            if (savedProgress) {
+                watchProgress = JSON.parse(savedProgress);
+                console.log('Прогресс загружен:', watchProgress);
+            } else {
+                console.log('Прогресс не найден, создаем новый');
+            }
+        }
+        
+        // Загрузка пользовательских фильмов из localStorage
+        function loadUserFilms() {
+            const savedUserFilms = localStorage.getItem('bugUserFilms');
+            if (savedUserFilms) {
+                try {
+                    const userFilms = JSON.parse(savedUserFilms);
+                    console.log('Пользовательские фильмы загружены:', userFilms.length);
+                    
+                    // Находим максимальный ID среди всех фильмов
+                    const maxId = Math.max(...library.map(f => f.id), ...userFilms.map(f => f.id || 0));
+                    nextUserFilmId = maxId + 1;
+                    
+                    // Добавляем пользовательские фильмы в библиотеку
+                    library = [...library, ...userFilms];
+                    
+                    console.log('Всего фильмов после загрузки:', library.length);
+                } catch (error) {
+                    console.error('Ошибка при загрузке пользовательских фильмов:', error);
+                }
+            } else {
+                console.log('Пользовательские фильмы не найдены');
+            }
+        }
+        
+        // Загрузка пользовательских жанров из localStorage
+        function loadUserGenres() {
+            const savedGenres = localStorage.getItem('bugUserGenres');
+            if (savedGenres) {
+                try {
+                    const userGenres = JSON.parse(savedGenres);
+                    console.log('Пользовательские жанры загружены:', userGenres);
+                    
+                    // Добавляем пользовательские жанры к основным, исключая дубликаты
+                    userGenres.forEach(genre => {
+                        const normalizedGenre = genre.toLowerCase().trim();
+                        if (normalizedGenre && !allGenres.includes(normalizedGenre)) {
+                            allGenres.push(normalizedGenre);
+                        }
+                    });
+                } catch (error) {
+                    console.error('Ошибка при загрузке жанров:', error);
+                }
+            }
+        }
+        
+        // Сохранение прогресса в localStorage
+        function saveProgress() {
+            localStorage.setItem('bugFilmProgress', JSON.stringify(watchProgress));
+            updateWatchedCount();
+        }
+        
+        // Сохранение пользовательских фильмов в localStorage
+        function saveUserFilms() {
+            const userFilms = library.filter(film => film.source === 'user');
+            localStorage.setItem('bugUserFilms', JSON.stringify(userFilms));
+            console.log('Пользовательские фильмы сохранены:', userFilms.length);
+        }
+        
+        // Сохранение пользовательских жанров в localStorage
+        function saveUserGenres() {
+            // Сохраняем все жанры (кроме базовых)
+            const userGenres = allGenres.filter(genre => !baseGenres.includes(genre));
+            localStorage.setItem('bugUserGenres', JSON.stringify(userGenres));
+            console.log('Пользовательские жанры сохранены:', userGenres);
+        }
+        
+        // Обновление счетчика просмотренных
+        function updateWatchedCount() {
+            let totalWatched = 0;
+            
+            // Считаем просмотренные фильмы
+            library.forEach(film => {
+                if (film.type === 'movie') {
+                    if (watchProgress[film.id] && watchProgress[film.id].watched) {
+                        totalWatched++;
+                    }
+                } else {
+                    const seriesProgress = watchProgress[film.id];
+                    if (seriesProgress && seriesProgress.watchedEpisodes) {
+                        // Считаем просмотренные серии в сериалах
+                        Object.values(seriesProgress.watchedEpisodes).forEach(episodes => {
+                            totalWatched += episodes.length;
+                        });
+                    }
+                }
+            });
+            
+            watchedCount.textContent = totalWatched;
+        }
+        
+        // Обновление списка жанров в фильтрах
+        function updateGenreFilters() {
+            // Очищаем контейнер
+            filterTagsContainer.innerHTML = '';
+            
+            // Добавляем тег "Все"
+            const allTag = document.createElement('div');
+            allTag.className = 'tag active';
+            allTag.textContent = 'Все';
+            allTag.addEventListener('click', () => {
+                filterTagsContainer.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+                allTag.classList.add('active');
+                currentGenre = 'all';
+                renderFilms();
+            });
+            filterTagsContainer.appendChild(allTag);
+            
+            // Добавляем все жанры
+            allGenres.forEach(genre => {
+                const tag = document.createElement('div');
+                tag.className = 'tag';
+                tag.dataset.genre = genre;
+                
+                const tagText = document.createElement('span');
+                tagText.textContent = genre.charAt(0).toUpperCase() + genre.slice(1);
+                tag.appendChild(tagText);
+                
+                // Добавляем кнопку удаления для пользовательских жанров
+                if (!baseGenres.includes(genre)) {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'tag-delete';
+                    deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deleteGenre(genre);
+                    });
+                    tag.appendChild(deleteBtn);
+                }
+                
+                tag.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('tag-delete')) return;
+                    
+                    if (currentGenre === genre) {
+                        // Если жанр уже выбран, снимаем выбор
+                        filterTagsContainer.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+                        allTag.classList.add('active');
+                        currentGenre = 'all';
+                    } else {
+                        filterTagsContainer.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+                        tag.classList.add('active');
+                        currentGenre = genre;
+                    }
+                    
+                    renderFilms();
+                });
+                
+                filterTagsContainer.appendChild(tag);
+            });
+        }
+        
+        // Удаление жанра
+        function deleteGenre(genre) {
+            if (baseGenres.includes(genre)) {
+                showNotification('Базовые жанры нельзя удалить', 'error');
+                return;
+            }
+            
+            if (!confirm(`Удалить жанр "${genre}"? Это действие удалит жанр из всех фильмов, которые его используют.`)) {
+                return;
+            }
+            
+            // Удаляем жанр из списка
+            allGenres = allGenres.filter(g => g !== genre);
+            
+            // Удаляем жанр из всех фильмов
+            library.forEach(film => {
+                film.genre = film.genre.filter(g => g !== genre);
+                // Если у фильма не осталось жанров, добавляем "другое"
+                if (film.genre.length === 0) {
+                    film.genre.push("другое");
+                }
+            });
+            
+            // Сохраняем изменения
+            saveUserGenres();
+            saveUserFilms();
+            
+            // Обновляем интерфейс
+            updateGenreFilters();
+            updateGenreSelection();
+            renderFilms();
+            
+            showNotification(`Жанр "${genre}" удален`);
+        }
+        
+        // Обновление списка жанров в форме добавления
+        function updateGenreSelection() {
+            genreSelection.innerHTML = '';
+            
+            allGenres.forEach(genre => {
+                const option = document.createElement('div');
+                option.className = baseGenres.includes(genre) ? 'genre-option' : 'genre-option user-genre';
+                option.innerHTML = `
+                    <input type="checkbox" id="genre-${genre}" value="${genre}">
+                    <label for="genre-${genre}">${genre.charAt(0).toUpperCase() + genre.slice(1)}</label>
+                    ${!baseGenres.includes(genre) ? '<button class="delete-genre"><i class="fas fa-times"></i></button>' : ''}
+                `;
+                
+                // Обработчик удаления жанра
+                const deleteBtn = option.querySelector('.delete-genre');
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        deleteGenre(genre);
+                    });
+                }
+                
+                genreSelection.appendChild(option);
+            });
+        }
+        
+        // Добавление нового жанра
+        function addNewGenre(genreName) {
+            const normalizedGenre = genreName.trim().toLowerCase();
+            
+            if (!normalizedGenre) {
+                showNotification('Введите название жанра', 'error');
+                return false;
+            }
+            
+            // Проверяем, существует ли уже такой жанр
+            if (allGenres.includes(normalizedGenre)) {
+                showNotification('Такой жанр уже существует!', 'error');
+                return false;
+            }
+            
+            // Добавляем жанр в список
+            allGenres.push(normalizedGenre);
+            
+            // Сохраняем жанры
+            saveUserGenres();
+            
+            // Обновляем фильтры и форму
+            updateGenreFilters();
+            updateGenreSelection();
+            
+            // Очищаем поле ввода
+            newGenreInput.value = '';
+            
+            showNotification(`Жанр "${normalizedGenre}" добавлен`);
+            return true;
+        }
+        
+        // Создание интерфейса управления сезонами
+        function createSeasonsInterface(seasonsData = null) {
+            seasonsContainer.innerHTML = '';
+            
+            if (seasonsData && seasonsData.episodesPerSeason) {
+                // Заполняем существующими сезонами
+                seasonsData.episodesPerSeason.forEach((episodes, index) => {
+                    createSeasonItem(index + 1, episodes);
+                });
+            } else {
+                // Создаем один сезон по умолчанию
+                createSeasonItem(1, 10);
+            }
+        }
+        
+        // Создание элемента сезона
+        function createSeasonItem(seasonNumber, episodeCount = 10) {
+            const seasonItem = document.createElement('div');
+            seasonItem.className = 'season-item';
+            seasonItem.dataset.season = seasonNumber;
+            
+            seasonItem.innerHTML = `
+                <div class="season-header">
+                    <div class="season-title">Сезон ${seasonNumber}</div>
+                    ${seasonNumber > 1 ? '<button type="button" class="remove-season"><i class="fas fa-times"></i></button>' : ''}
+                </div>
+                <div class="season-episodes">
+                    <input type="number" class="episode-count" value="${episodeCount}" min="1" max="100" style="width: 100px;">
+                    <span>серий</span>
+                </div>
+            `;
+            
+            // Обработчик удаления сезона
+            const removeBtn = seasonItem.querySelector('.remove-season');
+            if (removeBtn) {
+                removeBtn.addEventListener('click', () => {
+                    seasonItem.remove();
+                    updateSeasonNumbers();
+                });
+            }
+            
+            seasonsContainer.appendChild(seasonItem);
+        }
+        
+        // Обновление номеров сезонов
+        function updateSeasonNumbers() {
+            const seasonItems = seasonsContainer.querySelectorAll('.season-item');
+            seasonItems.forEach((item, index) => {
+                const seasonNum = index + 1;
+                item.dataset.season = seasonNum;
+                item.querySelector('.season-title').textContent = `Сезон ${seasonNum}`;
+                
+                // Показываем/скрываем кнопку удаления
+                const removeBtn = item.querySelector('.remove-season');
+                if (removeBtn) {
+                    if (seasonNum === 1) {
+                        removeBtn.remove();
+                    }
+                } else if (seasonNum > 1) {
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'remove-season';
+                    removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    removeBtn.addEventListener('click', () => {
+                        item.remove();
+                        updateSeasonNumbers();
+                    });
+                    item.querySelector('.season-header').appendChild(removeBtn);
+                }
+            });
+        }
+        
+        // Получение данных о сезонах из формы
+        function getSeasonsData() {
+            const seasonItems = seasonsContainer.querySelectorAll('.season-item');
+            const seasons = seasonItems.length;
+            const episodesPerSeason = [];
+            
+            seasonItems.forEach(item => {
+                const episodeCount = parseInt(item.querySelector('.episode-count').value) || 10;
+                episodesPerSeason.push(episodeCount);
+            });
+            
+            return { seasons, episodesPerSeason };
+        }
+        
+        // Показать уведомление
+        function showNotification(message, type = 'success') {
+            notificationText.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('active');
+            
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+        
+        // Обновление превью изображения
+        function updateImagePreview() {
+            const url = filmPosterInput.value.trim();
+            
+            if (url) {
+                // Создаем изображение для проверки
+                const img = new Image();
+                img.onload = function() {
+                    imagePreview.innerHTML = `<img src="${url}" alt="Превью постера">`;
+                };
+                img.onerror = function() {
+                    imagePreview.innerHTML = `
+                        <div class="image-preview-placeholder">
+                            <i class="fas fa-exclamation-triangle"></i><br>
+                            Не удалось загрузить изображение
+                        </div>
+                    `;
+                };
+                img.src = url;
+            } else {
+                imagePreview.innerHTML = `
+                    <div class="image-preview-placeholder">
+                        <i class="fas fa-image"></i><br>
+                        Превью постера появится здесь
+                    </div>
+                `;
+            }
+        }
+        
+        // Проверка, просмотрен ли фильм
+        function isFilmWatched(filmId) {
+            const film = library.find(f => f.id === filmId);
+            if (!film) return false;
+            
+            if (film.type === 'movie') {
+                return watchProgress[filmId] && watchProgress[filmId].watched === true;
+            } else {
+                // Для сериалов проверяем, просмотрены ли все серии
+                const seriesProgress = watchProgress[filmId];
+                if (!seriesProgress) return false;
+                
+                const totalEpisodes = film.episodesPerSeason ? film.episodesPerSeason.reduce((a, b) => a + b, 0) : 0;
+                let watchedEpisodes = 0;
+                if (seriesProgress.watchedEpisodes) {
+                    Object.values(seriesProgress.watchedEpisodes).forEach(episodes => {
+                        watchedEpisodes += episodes.length;
+                    });
+                }
+                
+                return watchedEpisodes === totalEpisodes;
+            }
+        }
+        
+        // Обновление кнопки отметки просмотренным
+        function updateToggleWatchedButton(filmId) {
+            const film = library.find(f => f.id === filmId);
+            if (!film) return;
+            
+            const isWatched = isFilmWatched(filmId);
+            
+            if (isWatched) {
+                toggleWatchedBtn.className = 'action-btn unmark-watched-btn';
+                if (film.type === 'movie') {
+                    toggleWatchedText.textContent = 'Отменить просмотр';
+                } else {
+                    toggleWatchedText.textContent = 'Отменить все серии';
+                }
+                toggleWatchedBtn.innerHTML = '<i class="fas fa-times"></i> <span id="toggle-watched-text">' + toggleWatchedText.textContent + '</span>';
+            } else {
+                toggleWatchedBtn.className = 'action-btn mark-watched-btn';
+                if (film.type === 'movie') {
+                    toggleWatchedText.textContent = 'Отметить просмотренным';
+                } else {
+                    toggleWatchedText.textContent = 'Отметить все серии';
+                }
+                toggleWatchedBtn.innerHTML = '<i class="fas fa-check"></i> <span id="toggle-watched-text">' + toggleWatchedText.textContent + '</span>';
+            }
+        }
+        
+        // Инициализация слушателей событий
+        function initEventListeners() {
+            console.log('Инициализация слушателей событий...');
+            
+            // Закрытие детальной модалки
+            closeDetailBtn.addEventListener('click', closeDetailModal);
+            detailModal.addEventListener('click', (e) => {
+                if (e.target === detailModal) {
+                    closeDetailModal();
+                }
+            });
+            
+            // Закрытие модалки добавления
+            cancelAddBtn.addEventListener('click', closeAddModal);
+            addModal.addEventListener('click', (e) => {
+                if (e.target === addModal) {
+                    closeAddModal();
+                }
+            });
+            
+            // Открытие модалки добавления
+            addFilmBtn.addEventListener('click', openAddModal);
+            
+            // Обработка формы добавления/редактирования фильма
+            addForm.addEventListener('submit', handleAddFilm);
+            
+            // Изменение типа в форме добавления
+            filmTypeSelect.addEventListener('change', handleTypeChange);
+            
+            // Добавление нового жанра
+            addGenreBtn.addEventListener('click', () => {
+                addNewGenre(newGenreInput.value);
+            });
+            
+            // Добавление нового сезона
+            addSeasonBtn.addEventListener('click', () => {
+                const seasonItems = seasonsContainer.querySelectorAll('.season-item');
+                createSeasonItem(seasonItems.length + 1, 10);
+            });
+            
+            // Просмотр постера в реальном времени
+            filmPosterInput.addEventListener('input', updateImagePreview);
+            
+            // Поиск
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderFilms();
+            });
+            
+            // Фильтры по типу
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const filterType = button.dataset.filter;
+                    const statusType = button.dataset.status;
+                    const sourceType = button.dataset.source;
+                    
+                    if (filterType !== undefined) {
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        currentFilter = filterType;
+                    }
+                    
+                    if (statusType !== undefined) {
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        currentStatus = statusType;
+                    }
+                    
+                    if (sourceType !== undefined) {
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        currentSource = sourceType;
+                    }
+                    
+                    renderFilms();
+                });
+            });
+            
+            // Кнопка просмотра
+            watchLinkBtn.addEventListener('click', () => {
+                const currentFilmId = parseInt(detailModal.dataset.currentId);
+                const film = library.find(f => f.id === currentFilmId);
+                
+                if (film && film.watchUrl) {
+                    window.open(film.watchUrl, '_blank');
+                } else {
+                    showNotification('Ссылка для просмотра не указана', 'error');
+                }
+            });
+            
+            // Кнопка редактирования
+            editFilmBtn.addEventListener('click', () => {
+                const currentFilmId = parseInt(detailModal.dataset.currentId);
+                openEditModal(currentFilmId);
+            });
+            
+            // Кнопка отметки/отмены просмотра
+            toggleWatchedBtn.addEventListener('click', toggleWatchedStatus);
+            
+            // Удаление фильма
+            deleteFilmBtn.addEventListener('click', deleteCurrentFilm);
+            
+            // Предотвращение отправки формы при нажатии Enter в полях ввода
+            addForm.querySelectorAll('input').forEach(input => {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                    }
+                });
+            });
+            
+            console.log('Слушатели событий инициализированы');
+        }
+        
+        // Обработка изменения типа в форме добавления
+        function handleTypeChange() {
+            const type = filmTypeSelect.value;
+            
+            if (type === 'series' || type === 'anime' || type === 'cartoon') {
+                seasonsManagement.style.display = 'block';
+                document.getElementById('film-duration').value = '1 сезон';
+                if (!currentEditFilmId) {
+                    createSeasonsInterface();
+                }
+            } else {
+                seasonsManagement.style.display = 'none';
+                document.getElementById('film-duration').value = '120 мин';
+            }
+        }
+        
+        // Открытие модалки добавления фильма
+        function openAddModal() {
+            console.log('Открытие модалки добавления фильма');
+            currentEditFilmId = null;
+            addModal.classList.add('active');
+            addForm.reset();
+            filmIdInput.value = '';
+            
+            // Устанавливаем значения по умолчанию
+            modalTitle.textContent = 'Добавить фильм/сериал';
+            submitBtn.textContent = 'Добавить в коллекцию';
+            document.getElementById('film-year').value = new Date().getFullYear();
+            document.getElementById('film-rating').value = '7.0';
+            document.getElementById('film-duration').value = '120 мин';
+            document.getElementById('film-country').value = 'Россия';
+            document.getElementById('film-watch-url').value = '';
+            
+            handleTypeChange(); // Устанавливаем правильные поля для выбранного типа
+            updateImagePreview(); // Сбрасываем превью
+            
+            // Снимаем все выбранные жанры
+            genreSelection.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            console.log('Модалка добавления фильма открыта');
+        }
+        
+        // Открытие модалки редактирования фильма
+        function openEditModal(filmId) {
+            console.log('Открытие модалки редактирования фильма:', filmId);
+            const film = library.find(f => f.id === filmId);
+            if (!film) return;
+            
+            currentEditFilmId = filmId;
+            addModal.classList.add('active');
+            addForm.reset();
+            
+            // Заполняем форму данными фильма
+            modalTitle.textContent = 'Редактировать фильм/сериал';
+            submitBtn.textContent = 'Сохранить изменения';
+            filmIdInput.value = film.id;
+            document.getElementById('film-title').value = film.title;
+            document.getElementById('film-year').value = film.year;
+            document.getElementById('film-rating').value = film.rating;
+            document.getElementById('film-type').value = film.type;
+            document.getElementById('film-duration').value = film.duration;
+            document.getElementById('film-watch-url').value = film.watchUrl || '';
+            document.getElementById('film-poster').value = film.poster;
+            document.getElementById('film-director').value = film.director || '';
+            document.getElementById('film-cast').value = film.cast || '';
+            document.getElementById('film-country').value = film.country || '';
+            document.getElementById('film-description').value = film.description || '';
+            
+            // Устанавливаем выбранные жанры
+            genreSelection.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = film.genre.includes(checkbox.value);
+            });
+            
+            handleTypeChange(); // Устанавливаем правильные поля для выбранного типа
+            
+            // Заполняем сезоны для сериалов
+            if (film.type === 'series' || film.type === 'anime' || film.type === 'cartoon') {
+                if (film.seasons && film.episodesPerSeason) {
+                    createSeasonsInterface(film);
+                } else {
+                    createSeasonsInterface();
+                }
+            }
+            
+            updateImagePreview(); // Обновляем превью
+            
+            // Закрываем детальную модалку
+            closeDetailModal();
+            
+            console.log('Модалка редактирования фильма открыта');
+        }
+        
+        // Закрытие модалки добавления/редактирования
+        function closeAddModal() {
+            addModal.classList.remove('active');
+            currentEditFilmId = null;
+        }
+        
+        // Обработка добавления/редактирования фильма
+        function handleAddFilm(e) {
+            e.preventDefault();
+            console.log('Обработка формы фильма...');
+            
+            // Собираем выбранные жанры
+            const selectedGenres = [];
+            const genreCheckboxes = genreSelection.querySelectorAll('input[type="checkbox"]:checked');
+            genreCheckboxes.forEach(checkbox => {
+                selectedGenres.push(checkbox.value);
+            });
+            
+            // Если жанры не выбраны, добавляем "другое"
+            if (selectedGenres.length === 0) {
+                selectedGenres.push("другое");
+                // Если жанра "другое" нет в списке, добавляем его
+                if (!allGenres.includes("другое")) {
+                    allGenres.push("другое");
+                    saveUserGenres();
+                    updateGenreFilters();
+                    updateGenreSelection();
+                }
+            }
+            
+            // Проверяем, что указана ссылка на постер
+            const posterUrl = filmPosterInput.value.trim();
+            if (!posterUrl) {
+                showNotification('Пожалуйста, укажите ссылку на постер', 'error');
+                return;
+            }
+            
+            // Определяем, редактируем или добавляем новый фильм
+            const filmId = parseInt(filmIdInput.value);
+            let film;
+            
+            if (filmId) {
+                // Редактирование существующего фильма
+                film = library.find(f => f.id === filmId);
+                if (!film) {
+                    showNotification('Фильм не найден', 'error');
+                    return;
+                }
+            } else {
+                // Создание нового фильма
+                film = {
+                    id: nextUserFilmId++,
+                    source: "user"
+                };
+                library.push(film);
+            }
+            
+            // Обновляем данные фильма
+            film.title = document.getElementById('film-title').value.trim();
+            film.year = parseInt(document.getElementById('film-year').value);
+            film.rating = parseFloat(document.getElementById('film-rating').value);
+            film.genre = selectedGenres;
+            film.type = document.getElementById('film-type').value;
+            film.director = document.getElementById('film-director').value.trim() || "Не указан";
+            film.cast = document.getElementById('film-cast').value.trim() || "Не указан";
+            film.duration = document.getElementById('film-duration').value.trim();
+            film.country = document.getElementById('film-country').value.trim() || "Не указана";
+            film.description = document.getElementById('film-description').value.trim() || "Описание отсутствует";
+            film.poster = posterUrl;
+            film.watchUrl = document.getElementById('film-watch-url').value.trim() || null;
+            
+            console.log('Фильм сохранен:', film);
+            
+            // Для сериалов, аниме и мультсериалов добавляем информацию о сезонах
+            if (film.type === 'series' || film.type === 'anime' || film.type === 'cartoon') {
+                const seasonsData = getSeasonsData();
+                film.seasons = seasonsData.seasons;
+                film.episodesPerSeason = seasonsData.episodesPerSeason;
+                film.duration = `${seasonsData.seasons} сезонов`;
+            } else {
+                // Удаляем информацию о сезонах для фильмов
+                delete film.seasons;
+                delete film.episodesPerSeason;
+            }
+            
+            // Сохраняем пользовательские фильмы
+            saveUserFilms();
+            
+            // Закрываем модалку
+            closeAddModal();
+            
+            // Переключаемся на фильтр "Мои добавленные" для новых фильмов
+            if (!filmId) {
+                filterButtons.forEach(btn => {
+                    if (btn.dataset.source === 'user') {
+                        filterButtons.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        currentSource = 'user';
+                    }
+                });
+            }
+            
+            // Обновляем отображение
+            renderFilms();
+            
+            // Показываем уведомление
+            if (filmId) {
+                showNotification(`Фильм "${film.title}" успешно обновлен!`);
+            } else {
+                showNotification(`Фильм "${film.title}" успешно добавлен в вашу коллекцию!`);
+            }
+            
+            console.log('Фильм успешно сохранен и отображен');
+        }
+        
+        // Переключение статуса просмотра
+        function toggleWatchedStatus() {
+            const filmId = parseInt(detailModal.dataset.currentId);
+            const film = library.find(f => f.id === filmId);
+            
+            if (!film) return;
+            
+            const isCurrentlyWatched = isFilmWatched(filmId);
+            
+            if (isCurrentlyWatched) {
+                // Отменить просмотр
+                if (film.type === 'movie') {
+                    // Для фильмов просто снимаем отметку
+                    if (watchProgress[filmId]) {
+                        watchProgress[filmId].watched = false;
+                    }
+                    showNotification(`Просмотр фильма "${film.title}" отменен`);
+                } else {
+                    // Для сериалов снимаем отметки со всех серий
+                    if (watchProgress[filmId]) {
+                        watchProgress[filmId].watchedEpisodes = {};
+                        for (let i = 1; i <= film.seasons; i++) {
+                            watchProgress[filmId].watchedEpisodes[i] = [];
+                        }
+                    }
+                    showNotification(`Просмотр всех серий "${film.title}" отменен`);
+                }
+            } else {
+                // Отметить как просмотренный
+                if (film.type === 'movie') {
+                    // Для фильмов отмечаем как просмотренный
+                    if (!watchProgress[filmId]) {
+                        watchProgress[filmId] = {};
+                    }
+                    watchProgress[filmId].watched = true;
+                    showNotification(`Фильм "${film.title}" отмечен как просмотренный`);
+                } else {
+                    // Для сериалов отмечаем все серии просмотренными
+                    if (!watchProgress[filmId]) {
+                        watchProgress[filmId] = {
+                            seasons: film.seasons,
+                            watchedEpisodes: {}
+                        };
+                    }
+                    
+                    // Отмечаем все серии во всех сезонах
+                    for (let i = 1; i <= film.seasons; i++) {
+                        const episodes = film.episodesPerSeason[i - 1] || 0;
+                        watchProgress[filmId].watchedEpisodes[i] = [];
+                        for (let j = 1; j <= episodes; j++) {
+                            watchProgress[filmId].watchedEpisodes[i].push(j);
+                        }
+                    }
+                    
+                    showNotification(`Все серии "${film.title}" отмечены как просмотренные`);
+                }
+            }
+            
+            // Сохраняем прогресс
+            saveProgress();
+            
+            // Обновляем отображение
+            renderFilms();
+            
+            // Обновляем кнопку
+            updateToggleWatchedButton(filmId);
+            
+            // Обновляем детали, если модалка открыта
+            if (detailModal.classList.contains('active')) {
+                // Обновляем отображение серий для сериалов
+                if (film.type === 'series' || film.type === 'anime' || film.type === 'cartoon') {
+                    const activeSeasonBtn = seasonSelector.querySelector('.season-btn.active');
+                    if (activeSeasonBtn) {
+                        const seasonNum = parseInt(activeSeasonBtn.dataset.season);
+                        renderEpisodes(filmId, seasonNum);
+                    }
+                }
+            }
+        }
+        
+        // Отображение фильмов
+        function renderFilms() {
+            console.log('Отображение фильмов...');
+            filmGrid.innerHTML = '';
+            
+            // Фильтрация и сортировка
+            let filteredFilms = library.filter(film => {
+                // Фильтр по типу
+                if (currentFilter !== 'all' && film.type !== currentFilter) return false;
+                
+                // Фильтр по жанру
+                if (currentGenre !== 'all' && !film.genre.includes(currentGenre)) return false;
+                
+                // Фильтр по источнику
+                if (currentSource !== 'all' && film.source !== currentSource) return false;
+                
+                // Фильтр по поиску
+                if (searchQuery && !film.title.toLowerCase().includes(searchQuery) && 
+                    !film.description.toLowerCase().includes(searchQuery) &&
+                    !film.cast.toLowerCase().includes(searchQuery)) return false;
+                
+                // Фильтр по статусу просмотра
+                if (currentStatus === 'watched') {
+                    return isFilmWatched(film.id);
+                } else if (currentStatus === 'unwatched') {
+                    return !isFilmWatched(film.id);
+                }
+                
+                return true;
+            });
+            
+            // Сортировка по рейтингу (по убыванию)
+            filteredFilms.sort((a, b) => b.rating - a.rating);
+            
+            console.log('Отфильтровано фильмов:', filteredFilms.length);
+            
+            // Создаем карточки для фильмов
+            filteredFilms.forEach(film => {
+                const filmCard = createFilmCard(film);
+                filmGrid.appendChild(filmCard);
+            });
+            
+            // Если фильмов нет, показываем сообщение
+            if (filteredFilms.length === 0) {
+                const noFilmsMsg = document.createElement('div');
+                noFilmsMsg.className = 'no-films';
+                noFilmsMsg.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--gray);">
+                        <i class="fas fa-film" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                        <h3>Фильмы не найдены</h3>
+                        <p>Попробуйте изменить фильтры или добавьте новый фильм</p>
+                    </div>
+                `;
+                filmGrid.appendChild(noFilmsMsg);
+            }
+        }
+        
+        // Создание карточки фильма
+        function createFilmCard(film) {
+            const card = document.createElement('div');
+            card.className = 'film-card';
+            card.dataset.id = film.id;
+            
+            // Определяем прогресс просмотра
+            let progressPercent = 0;
+            let progressText = '';
+            const isWatched = isFilmWatched(film.id);
+            
+            if (film.type === 'movie') {
+                progressPercent = isWatched ? 100 : 0;
+                progressText = isWatched ? 'Просмотрено' : 'Не просмотрено';
+            } else {
+                // Для сериалов
+                const seriesProgress = watchProgress[film.id];
+                if (seriesProgress && seriesProgress.watchedEpisodes) {
+                    const totalEpisodes = film.episodesPerSeason ? film.episodesPerSeason.reduce((a, b) => a + b, 0) : 0;
+                    let watchedEpisodes = 0;
+                    Object.values(seriesProgress.watchedEpisodes).forEach(episodes => {
+                        watchedEpisodes += episodes.length;
+                    });
+                    
+                    progressPercent = totalEpisodes > 0 ? Math.round((watchedEpisodes / totalEpisodes) * 100) : 0;
+                    progressText = `${watchedEpisodes}/${totalEpisodes} серий`;
+                } else {
+                    progressText = film.seasons ? `${film.seasons} сезонов` : 'Сериал';
+                }
+            }
+            
+            // Бэйджик для типа контента
+            let typeBadge = '';
+            if (film.type === 'series') typeBadge = 'СЕРИАЛ';
+            else if (film.type === 'anime') typeBadge = 'АНИМЕ';
+            else if (film.type === 'movie') typeBadge = 'ФИЛЬМ';
+            else if (film.type === 'cartoon') typeBadge = 'МУЛЬТ';
+            
+            card.innerHTML = `
+                ${typeBadge ? `<div class="card-badge">${typeBadge}</div>` : ''}
+                ${film.source === 'user' ? '<div class="user-badge">МОЙ</div>' : ''}
+                <img src="${film.poster}" alt="${film.title}" class="film-poster" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x450?text=Постер+не+загружен'">
+                <div class="film-info">
+                    <h3 class="film-title">${film.title}</h3>
+                    <div class="film-meta">
+                        <span class="film-year">${film.year}</span>
+                        <span class="film-rating">★ ${film.rating}</span>
+                    </div>
+                    <div class="film-genre">
+                        ${film.genre.map(g => `<span class="genre-tag">${g}</span>`).join('')}
+                    </div>
+                    <div class="film-progress">
+                        <div class="progress-text">
+                            <span>Прогресс:</span>
+                            <span>${progressText}</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Открытие детальной информации при клике
+            card.addEventListener('click', () => {
+                openDetailModal(film.id);
+            });
+            
+            return card;
+        }
+        
+        // Открытие детальной модалки
+        function openDetailModal(filmId) {
+            const film = library.find(f => f.id === filmId);
+            if (!film) return;
+            
+            // Устанавливаем текущий ID в модалку
+            detailModal.dataset.currentId = filmId;
+            
+            // Заполняем основную информацию
+            detailPoster.src = film.poster;
+            detailPoster.onerror = function() {
+                this.src = 'https://via.placeholder.com/300x450?text=Постер+не+загружен';
+            };
+            detailTitle.textContent = film.title;
+            detailYear.textContent = film.year;
+            detailRating.textContent = film.rating;
+            detailDuration.textContent = film.duration;
+            
+            // Тип контента
+            let typeText = '';
+            if (film.type === 'movie') typeText = 'Фильм';
+            else if (film.type === 'series') typeText = 'Сериал';
+            else if (film.type === 'anime') typeText = 'Аниме';
+            else if (film.type === 'cartoon') typeText = 'Мультфильм/Мультсериал';
+            detailType.textContent = typeText;
+            
+            detailDescription.textContent = film.description;
+            
+            // Заполняем дополнительную информацию
+            detailInfo.innerHTML = `
+                <div class="info-item">
+                    <span class="info-label">Режиссер</span>
+                    <span class="info-value">${film.director}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">В ролях</span>
+                    <span class="info-value">${film.cast}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Страна</span>
+                    <span class="info-value">${film.country}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Жанр</span>
+                    <span class="info-value">${film.genre.join(', ')}</span>
+                </div>
+            `;
+            
+            // Настройка кнопки просмотра
+            if (film.watchUrl) {
+                watchLinkBtn.disabled = false;
+                watchLinkBtn.innerHTML = '<i class="fas fa-play"></i> Смотреть';
+            } else {
+                watchLinkBtn.disabled = true;
+                watchLinkBtn.innerHTML = '<i class="fas fa-ban"></i> Нет ссылки';
+            }
+            
+            // Настройка кнопки редактирования (только для пользовательских фильмов)
+            if (film.source === 'user') {
+                editFilmBtn.style.display = 'flex';
+            } else {
+                editFilmBtn.style.display = 'none';
+            }
+            
+            // Обновляем кнопку отметки просмотренным
+            updateToggleWatchedButton(filmId);
+            
+            // Всегда показываем кнопку удаления
+            deleteFilmBtn.style.display = 'flex';
+            
+            // Если это сериал, аниме или мультсериал, показываем сезоны и серии
+            if (film.type === 'series' || film.type === 'anime' || film.type === 'cartoon') {
+                seasonsSection.style.display = 'block';
+                renderSeasons(film);
+            } else {
+                seasonsSection.style.display = 'none';
+            }
+            
+            // Показываем модалку
+            detailModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // Закрытие детальной модалки
+        function closeDetailModal() {
+            detailModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Удаление текущего фильма
+        function deleteCurrentFilm() {
+            const filmId = parseInt(detailModal.dataset.currentId);
+            const film = library.find(f => f.id === filmId);
+            
+            if (!film) return;
+            
+            let message = `Вы уверены, что хотите удалить фильм "${film.title}" из вашей коллекции?`;
+            if (film.source === 'kinopoisk') {
+                message += '\n\nПримечание: фильм будет удален только из вашей локальной коллекции.';
+            }
+            
+            if (confirm(message)) {
+                // Удаляем фильм из библиотеки
+                library = library.filter(f => f.id !== filmId);
+                
+                // Удаляем прогресс просмотра
+                delete watchProgress[filmId];
+                
+                // Сохраняем изменения
+                if (film.source === 'user') {
+                    saveUserFilms();
+                }
+                saveProgress();
+                
+                // Закрываем модалку
+                closeDetailModal();
+                
+                // Обновляем отображение
+                renderFilms();
+                updateWatchedCount();
+                
+                showNotification(`Фильм "${film.title}" удален из вашей коллекции.`);
+            }
+        }
+        
+        // Отображение сезонов для сериалов
+        function renderSeasons(film) {
+            // Очищаем контейнеры
+            seasonSelector.innerHTML = '';
+            episodesGrid.innerHTML = '';
+            
+            // Создаем кнопки для сезонов
+            for (let i = 1; i <= film.seasons; i++) {
+                const seasonBtn = document.createElement('button');
+                seasonBtn.className = i === 1 ? 'season-btn active' : 'season-btn';
+                seasonBtn.textContent = `Сезон ${i}`;
+                seasonBtn.dataset.season = i;
+                
+                seasonBtn.addEventListener('click', () => {
+                    // Убираем активный класс у всех кнопок
+                    document.querySelectorAll('.season-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Добавляем активный класс текущей кнопке
+                    seasonBtn.classList.add('active');
+                    
+                    // Показываем серии выбранного сезона
+                    renderEpisodes(film.id, i);
+                });
+                
+                seasonSelector.appendChild(seasonBtn);
+            }
+            
+            // Показываем серии первого сезона
+            renderEpisodes(film.id, 1);
+        }
+        
+        // Отображение серий выбранного сезона
+        function renderEpisodes(filmId, seasonNumber) {
+            episodesGrid.innerHTML = '';
+            
+            const film = library.find(f => f.id === filmId);
+            if (!film || !film.episodesPerSeason) return;
+            
+            const episodesCount = film.episodesPerSeason[seasonNumber - 1] || 0;
+            
+            // Получаем прогресс просмотра для этого сериала
+            const seriesProgress = watchProgress[filmId] || { watchedEpisodes: {} };
+            const watchedEpisodes = seriesProgress.watchedEpisodes[seasonNumber] || [];
+            
+            // Создаем карточки для каждой серии
+            for (let i = 1; i <= episodesCount; i++) {
+                const episodeCard = document.createElement('div');
+                episodeCard.className = watchedEpisodes.includes(i) ? 'episode-card watched' : 'episode-card';
+                
+                // Генерируем случайную дату выхода
+                const randomDate = new Date(2020 + seasonNumber - 1, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+                const formattedDate = randomDate.toLocaleDateString('ru-RU');
+                
+                episodeCard.innerHTML = `
+                    <div class="episode-header">
+                        <span class="episode-number">Серия ${i}</span>
+                        <label class="watch-toggle">
+                            <input type="checkbox" ${watchedEpisodes.includes(i) ? 'checked' : ''} data-episode="${i}">
+                            <span class="checkmark"></span>
+                            <span>Просмотрено</span>
+                        </label>
+                    </div>
+                    <div class="episode-title">${film.title} - Сезон ${seasonNumber}, Серия ${i}</div>
+                    <div class="episode-date">Вышла ${formattedDate}</div>
+                `;
+                
+                // Обработка изменения состояния просмотра
+                const checkbox = episodeCard.querySelector('input');
+                checkbox.addEventListener('change', (e) => {
+                    const episodeNum = parseInt(e.target.dataset.episode);
+                    
+                    // Инициализируем прогресс для этого сериала, если его нет
+                    if (!watchProgress[filmId]) {
+                        watchProgress[filmId] = {
+                            seasons: film.seasons,
+                            watchedEpisodes: {}
+                        };
+                        
+                        for (let j = 1; j <= film.seasons; j++) {
+                            watchProgress[filmId].watchedEpisodes[j] = [];
+                        }
+                    }
+                    
+                    // Обновляем список просмотренных серий
+                    if (e.target.checked) {
+                        if (!watchProgress[filmId].watchedEpisodes[seasonNumber].includes(episodeNum)) {
+                            watchProgress[filmId].watchedEpisodes[seasonNumber].push(episodeNum);
+                        }
+                        episodeCard.classList.add('watched');
+                    } else {
+                        watchProgress[filmId].watchedEpisodes[seasonNumber] = 
+                            watchProgress[filmId].watchedEpisodes[seasonNumber].filter(ep => ep !== episodeNum);
+                        episodeCard.classList.remove('watched');
+                    }
+                    
+                    // Сохраняем прогресс
+                    saveProgress();
+                    
+                    // Обновляем отображение карточек фильмов
+                    renderFilms();
+                    
+                    // Обновляем кнопку отметки просмотренным
+                    updateToggleWatchedButton(filmId);
+                });
+                
+                episodesGrid.appendChild(episodeCard);
+            }
+        }
+    </script>
+</body>
+</html>
